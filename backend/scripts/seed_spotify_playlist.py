@@ -1,9 +1,9 @@
-"""Importa uma playlist do Exportify (CSV) para a coleção videos do Firestore.
+"""Importa uma playlist do Exportify para o catálogo de um torneio no Firestore.
 
 Prioridade: MV oficial > performance > Studio Choom/1theK > official audio > color coded lyrics.
 
     python scripts/seed_spotify_playlist.py playlist.csv --dry-run --limit 15
-    python scripts/seed_spotify_playlist.py playlist.csv
+    python scripts/seed_spotify_playlist.py playlist.csv --torneio TORNEIO_ID
 """
 
 from __future__ import annotations
@@ -289,35 +289,50 @@ def make_search(delay: float, retries: int = 3) -> SearchFn:
     return search
 
 
-def save_videos(db, videos: dict[str, dict]) -> list[str]:
-    """Grava em lote só os vídeos que ainda não existem. Devolve os IDs novos."""
-    collection = db.collection("videos")
-    existing = {snap.id for snap in db.get_all([collection.document(v) for v in videos]) if snap.exists}
-    new_ids = [video_id for video_id in videos if video_id not in existing]
-    if new_ids:
-        batch = db.batch()
-        for video_id in new_ids:
-            batch.set(collection.document(video_id), videos[video_id])
-        batch.commit()
-    return new_ids
+def add_videos_to_tournament(db, tournament_id: str, videos: dict[str, dict]) -> int:
+    """Adiciona vídeos ao catálogo de um torneio em lotes idempotentes."""
+    tournament_ref = db.collection("tournaments").document(tournament_id)
+    snapshot = tournament_ref.get()
+    if not snapshot.exists:
+        raise SearchError("Torneio não encontrado.")
 
+    data = snapshot.to_dict() or {}
+    if data.get("estado", "aberto") != "aberto":
+        raise SearchError("O catálogo só pode receber músicas quando o torneio estiver aberto.")
 
-def add_to_open_tournaments(db, video_ids: list[str]) -> int:
-    """Adiciona os vídeos novos aos torneios que não estão em andamento (uma atualização por torneio)."""
-    batch, updated = db.batch(), 0
-    for snap in db.collection("tournaments").stream():
-        data = snap.to_dict() or {}
-        current = data.get("video_ids", [])
-        to_add = [v for v in video_ids if v not in set(current)]
-        if data.get("estado") == "em_andamento" or not to_add:
-            continue
-        stats = {**(data.get("estatisticas_videos") or {}),
-                 **{v: {"duelos_jogados": 0, "duelos_vencidos": 0, "torneios_vencidos": 0} for v in to_add}}
-        batch.update(snap.reference, {"video_ids": [*current, *to_add], "estatisticas_videos": stats})
-        updated += 1
-    if updated:
-        batch.commit()
-    return updated
+    current = list(data.get("video_ids") or [])
+    existing_stats = dict(data.get("estatisticas_videos") or {})
+    videos_collection = tournament_ref.collection("videos")
+    refs = [videos_collection.document(video_id) for video_id in videos]
+    existing = {snap.id for snap in db.get_all(refs) if snap.exists} if refs else set()
+    to_add = [
+        video_id
+        for video_id in videos
+        if video_id not in existing or video_id not in current
+    ]
+
+    if not to_add:
+        return 0
+
+    batch = db.batch()
+    for video_id in to_add:
+        batch.set(videos_collection.document(video_id), videos[video_id])
+    new_video_ids = list(current)
+    for video_id in to_add:
+        if video_id not in new_video_ids:
+            new_video_ids.append(video_id)
+    for video_id in to_add:
+        existing_stats.setdefault(video_id, {
+            "duelos_jogados": 0,
+            "duelos_vencidos": 0,
+            "torneios_vencidos": 0,
+        })
+    batch.update(tournament_ref, {
+        "video_ids": new_video_ids,
+        "estatisticas_videos": existing_stats,
+    })
+    batch.commit()
+    return len(to_add)
 
 
 def load_cache(path: Path) -> dict[str, dict]:
@@ -353,6 +368,7 @@ def main() -> None:
     parser.add_argument("--delay", type=float, default=1.0, help="Pausa (s) após cada busca")
     parser.add_argument("--cache", type=Path, default=Path("seed_cache.jsonl"), help="Progresso (retoma de onde parou)")
     parser.add_argument("--report", type=Path, default=Path("seed_report.csv"), help="Relatório para revisão")
+    parser.add_argument("--torneio", required=True, help="ID do torneio que recebera o catalogo")
     args = parser.parse_args()
 
     if not args.csv_path.is_file():
@@ -375,10 +391,9 @@ def main() -> None:
 
     def flush() -> None:
         if db and pending:
-            new_ids = save_videos(db, pending)
-            touched = add_to_open_tournaments(db, new_ids) if new_ids else 0
-            totals["novas"] += len(new_ids)
-            print(f"   → {len(new_ids)} vídeos novos salvos, {touched} torneios atualizados")
+            touched = add_videos_to_tournament(db, args.torneio, pending)
+            totals["novas"] += touched
+            print(f"   → {touched} vídeos novos adicionados ao torneio {args.torneio}")
         pending.clear()
 
     try:

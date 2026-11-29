@@ -32,3 +32,31 @@ class VideoRepository:
             batch.delete(self.collection.document(old_video_id))
         batch.set(self.collection.document(video.video_id), video.model_dump())
         batch.commit()
+
+
+class TournamentVideoRepository:
+    def __init__(self):
+        self.tournaments = db.collection('tournaments')
+
+    def _collection(self, tournament_id: str):
+        return self.tournaments.document(tournament_id).collection('videos')
+
+    def get_video(self, tournament_id: str, video_id: str) -> VideoItem:
+        snapshot = self._collection(tournament_id).document(video_id).get()
+        if snapshot.exists:
+            return VideoItem(**snapshot.to_dict())
+        return None
+
+    def get_all_videos(self, tournament_id: str):
+        refs = [reference for reference in self._collection(tournament_id).list_documents()]
+        snapshots = db.get_all(refs) if refs else []
+        return [
+            VideoItem(**snapshot.to_dict())
+            for snapshot in snapshots
+            if snapshot.exists
+        ]
+
+    def get_all_video_ids(self, tournament_id: str):
+        refs = [reference for reference in self._collection(tournament_id).list_documents()]
+        snapshots = db.get_all(refs) if refs else []
+        return [snapshot.id for snapshot in snapshots if snapshot.exists]

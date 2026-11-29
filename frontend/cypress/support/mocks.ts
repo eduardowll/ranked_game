@@ -30,6 +30,7 @@ export const torneioRanking = {
   titulo: 'Torneio de teste',
   video_ids: Array.from({ length: 21 }, (_, i) => `VIDEO${String(i).padStart(6, '0')}`),
   estado: 'aberto',
+  owner_uid: 'owner-e2e',
   estatisticas_videos: {},
 };
 

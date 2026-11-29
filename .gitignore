@@ -3,8 +3,17 @@
 /package-lock.json
 *.json
 !frontend/vercel.json
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
 __pycache__/
 *.py[cod]
 *.zip
 /scripts
 *.csv
+*.log
+*jsonl
+/migrate_tournament_videos.py
+

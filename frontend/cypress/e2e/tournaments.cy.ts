@@ -11,6 +11,13 @@ const cartaoRanking = '.ranking-card';
 const caminhoDetalhes = `/torneios/${idTorneioRanking}`;
 
 describe('Torneios e ranking', () => {
+  beforeEach(() => {
+    cy.intercept(
+      { method: 'GET', pathname: `/torneios/${idTorneioRanking}/videos`, resourceType: /xhr|fetch/ },
+      [],
+    ).as('catalogoTorneio');
+  });
+
   it('lista torneios e abre os detalhes do selecionado', () => {
     cy.intercept(
       { method: 'GET', pathname: '/torneios', resourceType: /xhr|fetch/ },
@@ -93,7 +100,7 @@ describe('Torneios e ranking', () => {
     cy.wait('@iniciarArena');
   });
 
-  it('navigates from the existing add-music button to the dedicated page', () => {
+  it('não mostra ações globais de música na home', () => {
     cy.intercept(
       { method: 'GET', pathname: '/torneios', resourceType: /xhr|fetch/ },
       [],
@@ -101,12 +108,22 @@ describe('Torneios e ranking', () => {
 
     cy.visit('/torneios');
     cy.wait('@listarTorneios');
-    cy.contains('button', 'Adicionar música').click();
+    cy.contains('button', 'Adicionar música').should('not.exist');
+    cy.contains('button', 'Catálogo').should('not.exist');
+  });
 
-    cy.location('pathname').should('eq', '/musicas/adicionar');
-    cy.contains('h1', 'Encontre a próxima música').should('be.visible');
-    cy.contains('Login necessário').should('be.visible');
-    cy.get('input[placeholder="Ex.: Super Shy"]').should('be.disabled');
+  it('não exibe o catálogo separado na página do torneio', () => {
+    cy.intercept(
+      { method: 'GET', pathname: caminhoDetalhes, resourceType: /xhr|fetch/ },
+      paginaDeRanking(paginaUm, 1),
+    ).as('detalhesTorneio');
+
+    cy.visit(caminhoDetalhes);
+    cy.wait('@detalhesTorneio');
+    cy.get('@catalogoTorneio.all').should('have.length', 0);
+    cy.contains('Catálogo deste torneio').should('not.exist');
+    cy.contains('Nenhuma música cadastrada neste torneio.').should('not.exist');
+    cy.contains('h2', 'Ranking').should('be.visible');
   });
 
   it('trata erro 500 da API sem quebrar a página', () => {

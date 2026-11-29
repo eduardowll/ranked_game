@@ -97,30 +97,30 @@ export const api = {
     return parseResponse<TournamentDetailsResponse>(resposta);
   },
   
-  iniciarPartida: async (torneioId: string): Promise<PartidaResponse> => {
-    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/jogar`);
+  iniciarPartida: async (torneioId: string, tamanho = 'max'): Promise<PartidaResponse> => {
+    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/jogar?tamanho=${encodeURIComponent(tamanho)}`);
     return parseResponse<PartidaResponse>(resposta);
   },
 
-  listarVideos: async (): Promise<VideoItem[]> => {
-    const resposta = await fetch(`${BASE_URL}/videos`);
+  listarVideosDoTorneio: async (torneioId: string): Promise<VideoItem[]> => {
+    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/videos`);
     return parseResponse<VideoItem[]>(resposta);
   },
 
-  buscarMusicas: async (musica: string, artista: string): Promise<YouTubeSearchCandidate[]> => {
+  buscarMusicas: async (torneioId: string, musica: string, artista: string): Promise<YouTubeSearchCandidate[]> => {
     const headers = await authHeaders();
     const resposta = await fetch(`${BASE_URL}/videos/buscar`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify({ musica, artista }),
+      body: JSON.stringify({ musica, artista, torneio_id: torneioId }),
     });
     const resultado = await parseResponse<{ items: YouTubeSearchCandidate[] }>(resposta);
     return resultado.items;
   },
 
-  cadastrarVideo: async (urlYoutube: string): Promise<VideoItem> => {
+  cadastrarVideo: async (torneioId: string, urlYoutube: string): Promise<VideoItem> => {
     const headers = await authHeaders();
-    const resposta = await fetch(`${BASE_URL}/videos`, {
+    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/videos`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify({ url_youtube: urlYoutube }),
@@ -128,9 +128,9 @@ export const api = {
     return parseResponse<VideoItem>(resposta);
   },
 
-  atualizarVideo: async (videoId: string, urlYoutube: string): Promise<VideoItem> => {
+  atualizarVideo: async (torneioId: string, videoId: string, urlYoutube: string): Promise<VideoItem> => {
     const headers = await authHeaders();
-    const resposta = await fetch(`${BASE_URL}/videos/${videoId}`, {
+    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/videos/${videoId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...headers },
       body: JSON.stringify({ url_youtube: urlYoutube }),
@@ -138,9 +138,9 @@ export const api = {
     return parseResponse<VideoItem>(resposta);
   },
 
-  excluirVideo: async (videoId: string): Promise<void> => {
+  excluirVideo: async (torneioId: string, videoId: string): Promise<void> => {
     const headers = await authHeaders();
-    const resposta = await fetch(`${BASE_URL}/videos/${videoId}`, { method: 'DELETE', headers });
+    const resposta = await fetch(`${BASE_URL}/torneios/${torneioId}/videos/${videoId}`, { method: 'DELETE', headers });
     await parseResponse<null>(resposta);
   },
 

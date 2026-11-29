@@ -90,7 +90,7 @@ def rank_search_results(items: list[dict], musica: str, artista: str) -> list[di
 def search_youtube_videos(musica: str, artista: str) -> list[dict]:
     api_key = os.getenv('YOUTUBE_API_KEY')
     if not api_key:
-        raise YouTubeSearchUnavailable('A busca do YouTube não está configurada no servidor.')
+        raise YouTubeSearchUnavailable('YOUTUBE_API_KEY não configurada.')
 
     query = parse.urlencode({
         'part': 'snippet',

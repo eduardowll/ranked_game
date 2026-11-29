@@ -90,8 +90,6 @@ export default function Tournaments() {
         <h1>Meus torneios</h1>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <AuthButton />
-          <button type="button" onClick={() => { window.location.href = '/musicas/adicionar'; }}>Adicionar música</button>
-          <button type="button" onClick={() => { window.location.href = '/musicas'; }}>Catálogo</button>
           <button type="button" disabled={!user} onClick={() => setMostrarCriacao((atual) => !atual)}>Criar torneio</button>
         </div>
       </div>
@@ -107,7 +105,7 @@ export default function Tournaments() {
             required
             style={{ width: '100%', boxSizing: 'border-box', padding: '0.75rem', marginBottom: '1rem' }}
           />
-          <p>O torneio usará todas as músicas cadastradas agora e também receberá as próximas músicas adicionadas.</p>
+          <p>O torneio começará com um catálogo próprio vazio. Adicione músicas na página dele.</p>
           <button type="submit">Criar torneio</button>
         </form>
       )}

@@ -22,42 +22,19 @@ def criar_torneio(dados: TournamentCreate, usuario: dict = Depends(get_current_u
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.post("/videos", status_code=201)
-def cadastrar_video(dados: VideoCreate, usuario: dict = Depends(get_current_user)):
-    try:
-        video_id = service.normalize_video_id(dados.url_youtube)
-        if service.video_repo.get_video(video_id):
-            raise HTTPException(status_code=409, detail='Essa música já está cadastrada no catálogo.')
-        video = service.add_video_to_catalog(dados.url_youtube)
-        return video
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
 @router.post("/videos/buscar")
 def buscar_musicas(dados: YouTubeSearchRequest, usuario: dict = Depends(get_current_user)):
     try:
-        candidatos = service.search_music_candidates(dados.musica.strip(), dados.artista.strip())
+        candidatos = service.search_music_candidates(
+            dados.musica.strip(),
+            dados.artista.strip(),
+            dados.torneio_id,
+        )
         return {'items': candidatos}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except YouTubeSearchUnavailable as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
-
-@router.get("/videos")
-def listar_videos():
-    return service.video_repo.get_all_videos()
-
-@router.put("/videos/{video_id}")
-def atualizar_video(video_id: str, dados: VideoUpdate, usuario: dict = Depends(get_current_user)):
-    try:
-        return service.update_video(video_id, dados.url_youtube)
-    except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
-
-@router.delete("/videos/{video_id}", status_code=204)
-def excluir_video(video_id: str, usuario: dict = Depends(get_current_user)):
-    try:
-        service.delete_video_from_catalog(video_id)
-    except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
 
 @router.get("/torneios")
 def listar_torneios():
@@ -89,12 +66,59 @@ def detalhes_torneio(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
-@router.get("/torneios/{torneio_id}/jogar")
-def iniciar_partida(torneio_id: str):
+@router.get("/torneios/{torneio_id}/videos")
+def listar_videos_do_torneio(torneio_id: str):
     try:
-        return service.start_tournament(torneio_id)
+        return service.get_tournament_videos(torneio_id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+@router.post("/torneios/{torneio_id}/videos", status_code=201)
+def adicionar_video_ao_torneio(torneio_id: str, dados: VideoCreate, usuario: dict = Depends(get_current_user)):
+    try:
+        return service.add_video_to_tournament(torneio_id, usuario['uid'], dados.url_youtube)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        status_code = 404 if str(e) == "Torneio não encontrado." else 409
+        raise HTTPException(status_code=status_code, detail=str(e))
+
+@router.put("/torneios/{torneio_id}/videos/{video_id}")
+def atualizar_video_do_torneio(
+    torneio_id: str,
+    video_id: str,
+    dados: VideoUpdate,
+    usuario: dict = Depends(get_current_user),
+):
+    try:
+        return service.update_tournament_video(torneio_id, usuario['uid'], video_id, dados.url_youtube)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        status_code = 404 if str(e) in {"Torneio não encontrado.", "Música não encontrada neste torneio."} else 409
+        raise HTTPException(status_code=status_code, detail=str(e))
+
+@router.delete("/torneios/{torneio_id}/videos/{video_id}", status_code=204)
+def remover_video_do_torneio(
+    torneio_id: str,
+    video_id: str,
+    usuario: dict = Depends(get_current_user),
+):
+    try:
+        service.delete_tournament_video(torneio_id, usuario['uid'], video_id)
+    except PermissionError as e:
+        raise HTTPException(status_code=403, detail=str(e))
+    except ValueError as e:
+        status_code = 404 if str(e) in {"Torneio não encontrado.", "Música não encontrada neste torneio."} else 409
+        raise HTTPException(status_code=status_code, detail=str(e))
+
+@router.get("/torneios/{torneio_id}/jogar")
+def iniciar_partida(torneio_id: str, tamanho: str = Query("max")):
+    try:
+        return service.start_tournament(torneio_id, tamanho)
+    except ValueError as e:
+        status_code = 404 if str(e) == "Torneio não encontrado." else 400
+        raise HTTPException(status_code=status_code, detail=str(e))
 
 @router.post("/duelos/resultado")
 def registrar_duelo(resultado: MatchupResult):

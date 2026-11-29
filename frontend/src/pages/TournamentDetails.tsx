@@ -2,16 +2,20 @@ import { useEffect, useState } from 'react';
 import RankingCard from '../components/RankingCard';
 import { api } from '../services/api';
 import type { TournamentDetailsResponse } from '../services/api';
+import { useAuth } from '../contexts/useAuth';
+import AddMusic from './AddMusic';
 
 interface TournamentDetailsProps {
   torneioId: string;
 }
 
 export default function TournamentDetails({ torneioId }: TournamentDetailsProps) {
+  const { user } = useAuth();
   const [dados, setDados] = useState<TournamentDetailsResponse | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [pagina, setPagina] = useState(1);
   const [tamanhoChave, setTamanhoChave] = useState('64');
+  const [mostrarAdicionar, setMostrarAdicionar] = useState(false);
   const itensPorPagina = 20;
 
   useEffect(() => {
@@ -20,6 +24,13 @@ export default function TournamentDetails({ torneioId }: TournamentDetailsProps)
       .catch((erro) => console.error('Erro ao carregar detalhes:', erro))
       .finally(() => setCarregando(false));
   }, [torneioId, pagina]);
+
+  const podeEditarCatalogo = Boolean(
+    dados
+      && dados.torneio.owner_uid
+      && user?.uid === dados.torneio.owner_uid
+      && dados.torneio.estado === 'aberto',
+  );
 
   const carregandoPagina = carregando || (dados !== null && dados.ranking.page !== pagina);
 
@@ -53,6 +64,20 @@ export default function TournamentDetails({ torneioId }: TournamentDetailsProps)
           Jogar torneio
         </button>
       </div>
+
+      {podeEditarCatalogo && (
+        <div style={{ margin: '1.5rem 0 2.5rem' }}>
+          <button type="button" onClick={() => setMostrarAdicionar((atual) => !atual)}>
+            {mostrarAdicionar ? 'Fechar busca' : 'Adicionar música'}
+          </button>
+          {mostrarAdicionar && (
+            <AddMusic
+              torneioId={torneioId}
+              onClose={() => setMostrarAdicionar(false)}
+            />
+          )}
+        </div>
+      )}
 
       <h2>Ranking</h2>
       <div style={{ display: 'grid', gap: '0.75rem' }}>

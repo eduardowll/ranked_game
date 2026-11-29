@@ -35,6 +35,19 @@ class TournamentRepository:
     def delete_tournament(self, tournament_id: str):
         self.collection.document(tournament_id).delete()
 
+    def get_tournament_status(self, tournament_id: str):
+        snapshot = self.collection.document(tournament_id).get()
+        if not snapshot.exists:
+            return None
+        data = snapshot.to_dict()
+        return data.get('estado', 'aberto')
+
+    def get_tournament_owner_uid(self, tournament_id: str):
+        snapshot = self.collection.document(tournament_id).get()
+        if not snapshot.exists:
+            return None
+        return (snapshot.to_dict() or {}).get('owner_uid')
+
     def get_tournament(self, tournament_id: str) -> TournamentTheme:
         """Busca os detalhes de um torneio específico pelo ID"""
         doc = self.collection.document(tournament_id).get()
@@ -127,6 +140,8 @@ class TournamentRepository:
 
             data = snapshot.to_dict()
             estado = data.get('estado', 'aberto')
+            if estado == 'finalizado':
+                raise ValueError('Torneios finalizados não podem iniciar uma nova partida.')
             if estado == 'em_andamento' and data.get('partida'):
                 return TournamentTheme(id=snapshot.id, **data)
 
@@ -165,6 +180,13 @@ class TournamentRepository:
             fila_ids = list(partida.get('fila_ids', []))
             if fila_ids[:2] != [winner_id, loser_id] and fila_ids[:2] != [loser_id, winner_id]:
                 raise ValueError('Duelo inválido para a partida atual.')
+
+            tournament_video_ids = set(data.get('video_ids', []))
+            removed_ids = [video_id for video_id in (winner_id, loser_id) if video_id not in tournament_video_ids]
+            if removed_ids:
+                raise ValueError(
+                    f"Vídeo removido do torneio não pode participar do duelo: {removed_ids[0]}."
+                )
 
             statistics = dict(data.get('estatisticas_videos') or {})
             for video_id in (winner_id, loser_id):

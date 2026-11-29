@@ -5,7 +5,13 @@ import { useAuth } from '../contexts/useAuth';
 import { api } from '../services/api';
 import type { YouTubeSearchCandidate } from '../services/api';
 
-export default function AddMusic() {
+interface AddMusicProps {
+  torneioId: string;
+  onAdded?: (video: import('../services/api').VideoItem) => void;
+  onClose?: () => void;
+}
+
+export default function AddMusic({ torneioId, onAdded, onClose }: AddMusicProps) {
   const { user, carregando: carregandoAuth } = useAuth();
   const navigate = useNavigate();
   const [musica, setMusica] = useState('');
@@ -29,7 +35,7 @@ export default function AddMusic() {
     setMensagem('');
     setSelecionado(null);
     try {
-      const resultados = await api.buscarMusicas(musica.trim(), artista.trim());
+      const resultados = await api.buscarMusicas(torneioId, musica.trim(), artista.trim());
       setCandidatos(resultados);
       if (resultados.length === 0) {
         setMensagem('Nenhum resultado encontrado. Tente outro título ou confira o nome do artista.');
@@ -52,14 +58,15 @@ export default function AddMusic() {
     setAdicionando(true);
     setMensagem('');
     try {
-      const video = await api.cadastrarVideo(selecionado.url);
+      const video = await api.cadastrarVideo(torneioId, selecionado.url);
+      onAdded?.(video);
       setCandidatos((atuais) => atuais.map((item) => item.video_id === video.video_id
         ? { ...item, ja_cadastrado: true }
         : item));
       setSelecionado((atual) => atual?.video_id === video.video_id
         ? { ...atual, ja_cadastrado: true }
         : atual);
-      setMensagem(`“${video.nome}” foi adicionada ao catálogo e aos torneios abertos.`);
+      setMensagem(`“${video.nome}” foi adicionada ao catálogo deste torneio.`);
       setTipoMensagem('sucesso');
     } catch (erro) {
       setMensagem(erro instanceof Error ? erro.message : 'Não foi possível adicionar essa música.');
@@ -74,24 +81,26 @@ export default function AddMusic() {
   return (
     <section style={{ maxWidth: 1120, margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => navigate('/torneios')}>Voltar para torneios</button>
+        <button type="button" onClick={() => onClose ? onClose() : navigate(`/torneios/${torneioId}`)}>
+          Voltar para o torneio
+        </button>
         <AuthButton />
       </header>
 
       <div style={{ maxWidth: 760, margin: '2.5rem auto 2rem', textAlign: 'center' }}>
         <p style={{ marginBottom: '0.5rem', color: '#d8b4fe', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-          Catálogo comunitário
+          Catálogo do torneio
         </p>
         <h1 style={{ margin: '0 0 0.75rem', fontSize: 'clamp(2rem, 5vw, 3.2rem)' }}>Encontre a próxima música</h1>
         <p style={{ color: '#c4b5d5', lineHeight: 1.6 }}>
-          Busque pelo título e artista. Confira os resultados e escolha a versão certa antes de adicionar ao jogo.
+          Busque pelo título e artista. A música será adicionada somente a este torneio.
         </p>
       </div>
 
       {!user && (
         <div className="purple-panel" style={{ maxWidth: 760, margin: '0 auto 1.5rem', padding: '1rem 1.25rem', borderRadius: 18 }}>
           <strong>Login necessário</strong>
-          <p style={{ marginBottom: 0 }}>Entre com Google para pesquisar e adicionar músicas ao catálogo.</p>
+          <p style={{ marginBottom: 0 }}>Entre com Google para pesquisar e adicionar músicas a este torneio.</p>
         </div>
       )}
 
@@ -143,7 +152,7 @@ export default function AddMusic() {
               </button>
             )}
             <p style={{ marginTop: '0.85rem', fontSize: '0.85rem', color: '#a99ab9' }}>
-              Ao adicionar, a música entra no catálogo global e nos torneios abertos.
+              Ao adicionar, a música entra somente neste torneio.
             </p>
           </div>
         </section>

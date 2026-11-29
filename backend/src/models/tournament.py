@@ -33,6 +33,7 @@ class VideoCreate(BaseModel):
 class YouTubeSearchRequest(BaseModel):
     musica: str = Field(min_length=1, max_length=120)
     artista: str = Field(min_length=1, max_length=120)
+    torneio_id: str = Field(min_length=1)
 
     @field_validator('musica', 'artista')
     @classmethod

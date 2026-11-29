@@ -76,6 +76,7 @@ export default function Arena() {
   const [duelosNaRodada, setDuelosNaRodada] = useState(1);
   const [carregando, setCarregando] = useState(true);
   const [mensagem, setMensagem] = useState('');
+  const [erroInicio, setErroInicio] = useState('');
   const [salvandoResultado, setSalvandoResultado] = useState(true);
   const [resultadoPersistido, setResultadoPersistido] = useState(false);
   const [tentativaSalvarResultado, setTentativaSalvarResultado] = useState(0);
@@ -135,7 +136,7 @@ export default function Arena() {
           }
         }
 
-        const dados = await api.iniciarPartida(idDoTorneio);
+        const dados = await api.iniciarPartida(idDoTorneio, tamanhoDaChave);
         const chave = prepararChave(dados.videos, tamanhoDaChave);
         setFila(chave.fila);
         setVencedoresRodada(chave.byes);
@@ -149,6 +150,7 @@ export default function Arena() {
         ])));
       } catch (erro) {
         console.error('Erro na Arena:', erro);
+        setErroInicio(erro instanceof Error ? erro.message : 'Não foi possível iniciar o torneio.');
       } finally {
         setInicializada(true);
         setCarregando(false);
@@ -289,7 +291,7 @@ export default function Arena() {
 
   if (!torneioId) return <h2>Nenhum torneio foi selecionado.</h2>;
   if (carregando) return <h2>Loading...</h2>;
-  if (fila.length === 0) return <h2>Nenhum vídeo encontrado.</h2>;
+  if (fila.length === 0) return <h2>{erroInicio || 'Nenhum vídeo encontrado.'}</h2>;
 
   if (fila.length === 1) {
     return (
