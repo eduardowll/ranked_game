@@ -139,6 +139,30 @@ describe('Torneios e ranking', () => {
     cy.contains('button', 'Catálogo').should('not.exist');
   });
 
+  it('mantém a tela principal alinhada e sem overflow em celular', () => {
+    cy.viewport(375, 812);
+    cy.intercept(
+      { method: 'GET', pathname: '/torneios', resourceType: /xhr|fetch/ },
+      [torneioRanking],
+    ).as('listarTorneiosMobile');
+
+    cy.visit('/torneios');
+    cy.wait('@listarTorneiosMobile');
+
+    cy.get('.tournaments-header').should('contain.text', 'Torneios')
+      .and('not.contain.text', 'Meus torneios');
+    cy.get('.tournament-card').first().invoke('outerWidth').should('be.lte', 375);
+    cy.get('.tournament-card').should('have.css', 'border-radius', '0px');
+    cy.get('.tournament-card').should('not.contain.text', '21 músicas');
+    cy.get('.tournament-card__eyebrow').should('not.exist');
+    cy.get('.tournament-card__title').should('have.css', 'font-size', '26px');
+    cy.get('.tournament-card__open').should('have.css', 'border-radius', '0px');
+    cy.get('.tournaments-header-actions button').each(($button) => {
+      cy.wrap($button).should('have.css', 'border-radius', '0px');
+    });
+    cy.window().its('document.documentElement.scrollWidth').should('be.lte', 375);
+  });
+
   it('não exibe o catálogo separado na página do torneio', () => {
     cy.intercept(
       { method: 'GET', pathname: caminhoDetalhes, resourceType: /xhr|fetch/ },

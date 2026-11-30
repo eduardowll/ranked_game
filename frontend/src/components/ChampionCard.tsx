@@ -27,7 +27,7 @@ export default function ChampionCard({ video, torneioId, mensagem, salvando = fa
       {salvo && <p role="status">Resultado salvo no ranking.</p>}
       {mensagem && <p role="status">{mensagem}</p>}
       {!salvo && !salvando && onRetry && (
-        <button type="button" onClick={onRetry} style={{ marginTop: '1rem' }}>
+        <button type="button" onClick={onRetry} style={{ marginTop: '1rem', borderRadius: 0 }}>
           Tentar salvar novamente
         </button>
       )}
@@ -40,7 +40,7 @@ export default function ChampionCard({ video, torneioId, mensagem, salvando = fa
           marginTop: '1rem',
           padding: '0.75rem 1.25rem',
           border: 'none',
-          borderRadius: '999px',
+          borderRadius: 0,
           background: '#6d3bb5',
           color: '#fff',
           cursor: salvo && !salvando ? 'pointer' : 'not-allowed',
