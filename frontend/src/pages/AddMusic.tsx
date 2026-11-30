@@ -79,7 +79,7 @@ export default function AddMusic({ torneioId, onAdded, onClose }: AddMusicProps)
   if (carregandoAuth) return <h2>Verificando sua conta...</h2>;
 
   return (
-    <section style={{ maxWidth: 1120, margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+    <section className="add-music-page">
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
         <button type="button" onClick={() => onClose ? onClose() : navigate(`/torneios/${torneioId}`)}>
           Voltar para o torneio
@@ -98,7 +98,7 @@ export default function AddMusic({ torneioId, onAdded, onClose }: AddMusicProps)
       </div>
 
       {!user && (
-        <div className="purple-panel" style={{ maxWidth: 760, margin: '0 auto 1.5rem', padding: '1rem 1.25rem', borderRadius: 18 }}>
+        <div className="purple-panel add-music-login">
           <strong>Login necessário</strong>
           <p style={{ marginBottom: 0 }}>Entre com Google para pesquisar e adicionar músicas a este torneio.</p>
         </div>

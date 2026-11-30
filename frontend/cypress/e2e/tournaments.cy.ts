@@ -38,7 +38,34 @@ describe('Torneios e ranking', () => {
 
     cy.contains('Faixa 1').should('be.visible');
     cy.contains('Página 1 de 2').should('be.visible');
+    cy.contains('Status:').should('not.exist');
+    cy.get('select[aria-label="Tamanho do torneio"]')
+      .find('option')
+      .contains('All')
+      .should('exist');
+    cy.get('select[aria-label="Tamanho do torneio"]').select('max')
+      .should('have.value', 'max');
     cy.get(cartaoRanking).should('have.length', 20);
+  });
+
+  it('mantém o layout de torneio legível em celular', () => {
+    cy.viewport(375, 812);
+    cy.intercept(
+      {
+        method: 'GET',
+        pathname: caminhoDetalhes,
+        query: { page: '1', page_size: '20' },
+        resourceType: /xhr|fetch/,
+      },
+      paginaDeRanking(paginaUm, 1),
+    ).as('detalhesMobile');
+
+    cy.visit(caminhoDetalhes);
+    cy.wait('@detalhesMobile');
+    cy.get('.tournament-details-page').should('be.visible');
+    cy.get(cartaoRanking).first().invoke('outerWidth').should('be.lte', 375);
+    cy.get('select[aria-label="Tamanho do torneio"]').should('be.visible');
+    cy.contains('Jogar torneio').should('be.visible');
   });
 
   it('busca a próxima página com 20 itens', () => {

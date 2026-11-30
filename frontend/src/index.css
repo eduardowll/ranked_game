@@ -456,3 +456,253 @@ select option {
 	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
 	transform: none;
 }
+
+.tournament-details-page {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 1.25rem 1rem 2.5rem;
+	color: var(--text);
+}
+
+.tournament-details-title {
+	margin: 1.25rem 0 0.75rem;
+	font-size: clamp(1.65rem, 5vw, 2.35rem);
+	line-height: 1.15;
+}
+
+.tournament-play-controls,
+.tournament-catalog-controls,
+.tournament-pagination {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	flex-wrap: wrap;
+}
+
+.tournament-play-controls {
+	margin: 1rem 0;
+}
+
+.tournament-catalog-controls {
+	margin: 1.25rem 0 1.75rem;
+}
+
+.tournament-details-page button,
+.tournament-details-page select,
+.catalog-card button,
+.catalog-card a,
+.add-music-page button,
+.add-music-page input {
+	border-radius: var(--radius);
+}
+
+.tournament-details-page button,
+.tournament-details-page select,
+.catalog-card button,
+.add-music-page button,
+.add-music-page input {
+	min-height: 44px;
+}
+
+.tournament-secondary-button {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text);
+}
+
+.tournament-primary-button {
+	background: var(--purple);
+	border: 1px solid var(--purple);
+	color: #fff;
+}
+
+.tournament-details-page button:hover:not(:disabled),
+.tournament-details-page select:hover,
+.tournament-details-page button:focus-visible,
+.tournament-details-page select:focus-visible,
+.catalog-card button:hover:not(:disabled),
+.catalog-card button:focus-visible,
+.add-music-page button:hover:not(:disabled),
+.add-music-page button:focus-visible,
+.add-music-page input:focus-visible {
+	filter: brightness(1.08);
+	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+	transform: none;
+	outline: none;
+}
+
+.tournament-details-page button:disabled,
+.add-music-page button:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.tournament-bracket-select {
+	min-width: 160px;
+	border: 1px solid var(--border);
+	background-color: var(--surface);
+	color: var(--text);
+}
+
+.tournament-state-note {
+	margin: -0.75rem 0 1.5rem;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+.tournament-ranking-title {
+	margin: 0 0 0.75rem;
+	font-size: 1.25rem;
+}
+
+.tournament-ranking-list {
+	display: grid;
+	gap: 0.65rem;
+}
+
+.ranking-card {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+}
+
+.ranking-card-position,
+.ranking-card-percentage {
+	color: var(--text);
+}
+
+.ranking-card-info {
+	min-width: 0;
+}
+
+.ranking-card-name {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
+.ranking-card-wins {
+	margin-top: 0.25rem;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+.ranking-card-percentage {
+	font-size: 1.05rem;
+}
+
+.tournament-pagination {
+	justify-content: center;
+	margin-top: 1.25rem;
+}
+
+.tournament-pagination-page {
+	min-width: 92px;
+	color: var(--muted);
+	text-align: center;
+}
+
+.catalog-card {
+	border: 1px solid var(--border) !important;
+	border-radius: var(--radius) !important;
+	background: var(--surface) !important;
+	color: var(--text) !important;
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	align-items: center;
+	padding: 1.25rem;
+}
+
+.catalog-card a {
+	color: var(--text);
+}
+
+.add-music-page {
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 1.25rem 1.25rem 4rem;
+	color: var(--text);
+}
+
+.add-music-login {
+	max-width: 760px;
+	margin: 0 auto 1.5rem;
+	padding: 1rem 1.25rem;
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--border) !important;
+	background: var(--surface) !important;
+}
+
+.add-music-page .purple-panel {
+	border-radius: var(--radius) !important;
+	border: 1px solid var(--border) !important;
+	background: var(--surface) !important;
+}
+
+.add-music-page input {
+	border: 1px solid var(--border);
+	background: var(--bg);
+	color: var(--text);
+}
+
+.add-music-page input::placeholder {
+	color: var(--muted);
+}
+
+.add-music-page button {
+	border-radius: var(--radius);
+}
+
+.add-music-page .catalog-card {
+	border-radius: var(--radius) !important;
+}
+
+@media (max-width: 640px) {
+	.tournament-details-page {
+		padding: 0.85rem 0.75rem 2rem;
+	}
+
+	.tournament-play-controls,
+	.tournament-catalog-controls {
+		align-items: stretch;
+	}
+
+	.tournament-play-controls select,
+	.tournament-play-controls button,
+	.tournament-catalog-controls button,
+	.tournament-pagination button {
+		width: 100%;
+	}
+
+	.ranking-card {
+		grid-template-columns: 38px minmax(0, 1fr) auto;
+		gap: 0.65rem;
+		padding: 0.85rem;
+	}
+
+	.ranking-card-wins {
+		font-size: 0.78rem;
+	}
+
+	.tournament-pagination {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.tournament-pagination-page {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		width: 100%;
+	}
+
+	.catalog-card {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
