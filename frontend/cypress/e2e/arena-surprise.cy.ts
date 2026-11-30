@@ -10,6 +10,8 @@ const escolherPrimeiroCard = () => cy.get(seletorCard).first().trigger('click');
 
 describe('Arena - duelo surpresa', () => {
   beforeEach(() => {
+    cy.viewport(375, 812);
+
     cy.intercept(
       { method: 'GET', pathname: `/torneios/${idTorneioArena}/jogar`, resourceType: /xhr|fetch/ },
       { statusCode: 200, body: respostaIniciarPartida },
@@ -38,6 +40,15 @@ describe('Arena - duelo surpresa', () => {
 
     cy.get(seletorProgresso).should('contain.text', 'Duelo 2 de 2');
     cy.get(seletorCobertura).should('not.exist');
+  });
+
+  it('mantém o layout empilhado e legível em celular', () => {
+    cy.get('.duel-board').should('have.css', 'flex-direction', 'column');
+    cy.get('.duel-vs').should('be.visible').and('contain.text', 'VS');
+    cy.get(seletorCard).each(($card) => {
+      cy.wrap($card).invoke('outerWidth').should('be.lte', 375);
+      cy.wrap($card).find('.video-card__choose').should('be.visible');
+    });
   });
 
   it('esconde o duelo seguinte quando o toggle é ativado', () => {
