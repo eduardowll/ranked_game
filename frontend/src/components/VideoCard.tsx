@@ -17,11 +17,6 @@ interface VideoCardProps {
 }
 
 export default function VideoCard({ video, onClick, hidden = false, revealed = false, canChoose = true, onReveal, accent = 'red', label }: VideoCardProps) {
-  const colors = {
-    red: '#ffcccc',
-    blue: '#ccccff',
-  };
-
   const titulo = video.nome?.trim() || 'Sem título';
   const videoId = getVideoId(video);
   const coberto = hidden && !revealed;
@@ -38,20 +33,8 @@ export default function VideoCard({ video, onClick, hidden = false, revealed = f
       onKeyDown={(event) => {
         if (!coberto && canChoose && (event.key === 'Enter' || event.key === ' ')) onClick();
       }}
-      style={{
-        padding: '1rem',
-        background: colors[accent],
-        borderRadius: '24px',
-        border: '3px solid transparent',
-        cursor: 'pointer',
-        width: '360px',
-        maxWidth: '90vw',
-        color: '#f7f2ff',
-        textAlign: 'left',
-        boxShadow: '0 14px 34px rgba(0, 0, 0, 0.35)',
-      }}
     >
-      {label && <p style={{ margin: 0, fontWeight: 700, marginBottom: '0.75rem' }}>{label}</p>}
+      {label && <p className="video-card__label">{label}</p>}
       {coberto ? (
         <div
           className="video-card__cover"
@@ -85,10 +68,21 @@ export default function VideoCard({ video, onClick, hidden = false, revealed = f
           Abrir vídeo no YouTube
         </a>
       )}
-      <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem', lineHeight: 1.25 }}>
+      <h3 className="video-card__title">
         {coberto ? 'Título oculto' : titulo}
       </h3>
       {!canChoose && !coberto && <p className="video-card__wait">Revele o outro vídeo para votar</p>}
+      <button
+        type="button"
+        className="video-card__choose"
+        disabled={coberto || !canChoose}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (!coberto && canChoose) onClick();
+        }}
+      >
+        Escolher este vídeo
+      </button>
     </article>
   );
 }

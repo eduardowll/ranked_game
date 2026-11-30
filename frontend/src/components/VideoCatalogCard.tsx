@@ -9,7 +9,7 @@ interface VideoCatalogCardProps {
 
 export default function VideoCatalogCard({ video, onRemove, onEdit, podeRemover }: VideoCatalogCardProps) {
   return (
-    <article className="catalog-card" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', alignItems: 'center', padding: '1.25rem', border: '1px solid #4d3172', borderRadius: 18 }}>
+    <article className="catalog-card">
       <div>
         <strong>{video.nome}</strong>
         <div>{video.url}</div>

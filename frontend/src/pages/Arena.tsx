@@ -361,15 +361,11 @@ export default function Arena() {
       </div>
       {mensagem && <p>{mensagem}</p>}
 
-      <RandomButton onClick={escolherAleatorio} disabled={!duplaRevelada} />
-
-      <CancelButton onClick={interromperPartida} />
-
       <div className="duel-board" key={`${video1.video_id}-${video2.video_id}`}>
         <VideoCard
           video={video1}
           label="Vídeo 1"
-          accent="red"
+          accent="blue"
           hidden={dueloSurpresaAtivo}
           revealed={videosRevelados.includes(video1.video_id)}
           canChoose={duplaRevelada}
@@ -377,16 +373,23 @@ export default function Arena() {
           onClick={() => escolherVencedor(video1, video2)}
         />
 
+        <span className="duel-vs" aria-hidden="true">VS</span>
+
         <VideoCard
           video={video2}
           label="Vídeo 2"
-          accent="blue"
+          accent="red"
           hidden={dueloSurpresaAtivo}
           revealed={videosRevelados.includes(video2.video_id)}
           canChoose={duplaRevelada}
           onReveal={() => revelarVideo(video2.video_id)}
           onClick={() => escolherVencedor(video2, video1)}
         />
+      </div>
+
+      <div className="arena-choice-actions">
+        <RandomButton onClick={escolherAleatorio} disabled={!duplaRevelada} />
+        <CancelButton onClick={interromperPartida} />
       </div>
     </div>
   );

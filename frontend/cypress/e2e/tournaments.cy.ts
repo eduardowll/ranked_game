@@ -38,7 +38,34 @@ describe('Torneios e ranking', () => {
 
     cy.contains('Faixa 1').should('be.visible');
     cy.contains('Página 1 de 2').should('be.visible');
+    cy.contains('Status:').should('not.exist');
+    cy.get('select[aria-label="Tamanho do torneio"]')
+      .find('option')
+      .contains('All')
+      .should('exist');
+    cy.get('select[aria-label="Tamanho do torneio"]').select('max')
+      .should('have.value', 'max');
     cy.get(cartaoRanking).should('have.length', 20);
+  });
+
+  it('mantém o layout de torneio legível em celular', () => {
+    cy.viewport(375, 812);
+    cy.intercept(
+      {
+        method: 'GET',
+        pathname: caminhoDetalhes,
+        query: { page: '1', page_size: '20' },
+        resourceType: /xhr|fetch/,
+      },
+      paginaDeRanking(paginaUm, 1),
+    ).as('detalhesMobile');
+
+    cy.visit(caminhoDetalhes);
+    cy.wait('@detalhesMobile');
+    cy.get('.tournament-details-page').should('be.visible');
+    cy.get(cartaoRanking).first().invoke('outerWidth').should('be.lte', 375);
+    cy.get('select[aria-label="Tamanho do torneio"]').should('be.visible');
+    cy.contains('Jogar torneio').should('be.visible');
   });
 
   it('busca a próxima página com 20 itens', () => {
@@ -110,6 +137,30 @@ describe('Torneios e ranking', () => {
     cy.wait('@listarTorneios');
     cy.contains('button', 'Adicionar música').should('not.exist');
     cy.contains('button', 'Catálogo').should('not.exist');
+  });
+
+  it('mantém a tela principal alinhada e sem overflow em celular', () => {
+    cy.viewport(375, 812);
+    cy.intercept(
+      { method: 'GET', pathname: '/torneios', resourceType: /xhr|fetch/ },
+      [torneioRanking],
+    ).as('listarTorneiosMobile');
+
+    cy.visit('/torneios');
+    cy.wait('@listarTorneiosMobile');
+
+    cy.get('.tournaments-header').should('contain.text', 'Torneios')
+      .and('not.contain.text', 'Meus torneios');
+    cy.get('.tournament-card').first().invoke('outerWidth').should('be.lte', 375);
+    cy.get('.tournament-card').should('have.css', 'border-radius', '0px');
+    cy.get('.tournament-card').should('not.contain.text', '21 músicas');
+    cy.get('.tournament-card__eyebrow').should('not.exist');
+    cy.get('.tournament-card__title').should('have.css', 'font-size', '26px');
+    cy.get('.tournament-card__open').should('have.css', 'border-radius', '0px');
+    cy.get('.tournaments-header-actions button').each(($button) => {
+      cy.wrap($button).should('have.css', 'border-radius', '0px');
+    });
+    cy.window().its('document.documentElement.scrollWidth').should('be.lte', 375);
   });
 
   it('não exibe o catálogo separado na página do torneio', () => {

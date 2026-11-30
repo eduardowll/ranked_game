@@ -85,32 +85,31 @@ export default function Tournaments() {
   if (carregando) return <h2>Loading...</h2>;
 
   return (
-    <section style={{ maxWidth: 1200, margin: '0 auto', padding: '2rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <h1>Meus torneios</h1>
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+    <section className="tournaments-page">
+      <header className="tournaments-header">
+        <h1>Torneios</h1>
+        <div className="tournaments-header-actions">
           <AuthButton />
           <button type="button" disabled={!user} onClick={() => setMostrarCriacao((atual) => !atual)}>Criar torneio</button>
         </div>
-      </div>
-      {mensagem && <p role="status">{mensagem}</p>}
+      </header>
+      {mensagem && <p className="tournaments-message" role="status">{mensagem}</p>}
 
       {mostrarCriacao && (
-        <form onSubmit={criarTorneio} style={{ margin: '1rem 0 2rem', padding: '1rem', border: '1px solid #ddd', borderRadius: 12 }}>
-          {!user && <p>Entre com Google para criar um torneio.</p>}
+        <form onSubmit={criarTorneio} className="tournament-create-form">
+          {!user && <p className="tournament-create-login-note">Entre com Google para criar um torneio.</p>}
           <input
             value={titulo}
             onChange={(event) => setTitulo(event.target.value)}
             placeholder="Nome do torneio"
             required
-            style={{ width: '100%', boxSizing: 'border-box', padding: '0.75rem', marginBottom: '1rem' }}
           />
-          <p>O torneio começará com um catálogo próprio vazio. Adicione músicas na página dele.</p>
+          <p className="tournament-create-description">O torneio começará com um catálogo próprio vazio. Adicione músicas na página dele.</p>
           <button type="submit">Criar torneio</button>
         </form>
       )}
-      {torneios.length === 0 ? <p>Nenhum torneio cadastrado.</p> : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+      {torneios.length === 0 ? <p className="tournaments-empty">Nenhum torneio cadastrado.</p> : (
+        <div className="tournaments-grid">
           {torneios.map((torneio) => (
             <TournamentCard
               key={torneio.id}
